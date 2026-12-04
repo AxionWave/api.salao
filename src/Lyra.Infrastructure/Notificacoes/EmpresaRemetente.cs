@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Lyra.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -11,7 +10,7 @@ namespace Lyra.Infrastructure.Notificacoes;
 public sealed record EmpresaRemetente(string Nome, string? Email, string? Telefone, string? Endereco, string? LogoUrl = null);
 
 /// <summary>Lê o cadastro da empresa no Core (mesmo banco, schema <c>core</c>), só leitura.</summary>
-public sealed partial class LeitorEmpresa(LyraDbContext db, IOptions<EmailOptions> opcoes, ILogger<LeitorEmpresa> logger)
+public sealed class LeitorEmpresa(LyraDbContext db, IOptions<EmailOptions> opcoes, ILogger<LeitorEmpresa> logger)
 {
     private sealed record Linha(string? NomeFantasia, string? RazaoSocial, string? Email, string? Telefone,
         string? Endereco, string? Cidade, string? Estado, string? LogoToken);
@@ -39,7 +38,12 @@ public sealed partial class LeitorEmpresa(LyraDbContext db, IOptions<EmailOption
         if (nome is null) return null;
         var cidade = string.Join(" - ", new[] { Texto(linha.Cidade), Texto(linha.Estado) }.Where(p => p is not null));
         var endereco = string.Join(", ", new[] { Texto(linha.Endereco), Texto(cidade) }.Where(p => p is not null));
-        return new EmpresaRemetente(nome, Texto(linha.Email), Texto(linha.Telefone), Texto(endereco), LogoUrl(linha.LogoToken));
+        return new EmpresaRemetente(
+            nome,
+            Texto(linha.Email),
+            Texto(linha.Telefone),
+            Texto(endereco),
+            ArquivoPublico.Url(opcoes.Value.UrlArquivos, linha.LogoToken));
     }
 
     private const string Colunas = """
@@ -53,16 +57,6 @@ public sealed partial class LeitorEmpresa(LyraDbContext db, IOptions<EmailOption
 
     private Task<Linha?> Consultar(int empresaId, bool comLogo, CancellationToken ct) =>
         db.Database.SqlQueryRaw<Linha>(comLogo ? SqlComLogo : SqlSemLogo, empresaId).FirstOrDefaultAsync(ct);
-
-    private string? LogoUrl(string? token)
-    {
-        var baseUrl = opcoes.Value.UrlArquivos.TrimEnd('/');
-        if (token is null || baseUrl.Length == 0 || !TokenArquivo().IsMatch(token)) return null;
-        return $"{baseUrl}/api/arquivos/publico/{token}";
-    }
-
-    [GeneratedRegex("^arq_[A-Za-z0-9_-]{16,72}$")]
-    private static partial Regex TokenArquivo();
 
     private static string? Texto(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 }

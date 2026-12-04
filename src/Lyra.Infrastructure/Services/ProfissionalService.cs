@@ -1,6 +1,7 @@
 using Lyra.Application.Abstractions;
 using Lyra.Application.Agendamentos;
 using Lyra.Application.Profissionais;
+using Lyra.Infrastructure.Notificacoes;
 using Lyra.Infrastructure.Persistence;
 using Lyra.Infrastructure.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -201,6 +202,7 @@ public sealed class ProfissionalService(LyraDbContext db) : IProfissionalService
             entidade.PessoaId = request.PessoaId;
         }
         entidade.Cor = cor;
+        entidade.FotoToken = ArquivoPublico.NormalizarToken(request.FotoToken);
         entidade.Ativo = request.Ativo;
 
         var intervalos = NormalizarIntervalos(request.Disponibilidades);
@@ -286,6 +288,7 @@ public sealed class ProfissionalService(LyraDbContext db) : IProfissionalService
         p.PessoaId,
         p.Nome,
         p.Cor,
+        p.FotoToken,
         p.Ativo,
         p.Disponibilidades
             .OrderBy(d => d.DiaSemana)

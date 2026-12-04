@@ -107,7 +107,7 @@ public sealed class ContaClienteService(
         {
             throw new UnauthorizedAccessException(
                 conta?.SenhaHash is null
-                    ? "Esta conta ainda não tem senha. Use o código por e-mail na página da empresa ou cadastre uma senha."
+                    ? "Esta conta ainda não tem senha. Entre com o código por e-mail ou cadastre uma senha."
                     : "E-mail ou senha incorretos.");
         }
 
@@ -115,6 +115,46 @@ public sealed class ContaClienteService(
         await db.SaveChangesAsync(ct);
         var (token, expira) = tokens.Emitir(conta.Id, conta.Email);
         return new SessaoClienteDto(token, expira, new ContaClienteDto(conta.Email, conta.Nome, conta.Telefone));
+    }
+
+    public async Task<SessaoClienteDto> EntrarComCodigoAsync(EntrarCodigoContaRequest request, CancellationToken ct)
+    {
+        var destino = NormalizarEmail(request.Email);
+        await ConsumirCodigoAsync(destino, request.Codigo, ct);
+
+        var agora = DateTime.UtcNow;
+        var conta = await db.ContasCliente.FirstOrDefaultAsync(x => x.Email == destino, ct);
+        if (conta is null)
+        {
+            conta = new ContaCliente { Email = destino, DataCriacao = agora };
+            db.ContasCliente.Add(conta);
+        }
+        conta.UltimoAcesso = agora;
+        await db.SaveChangesAsync(ct);
+
+        var (token, expira) = tokens.Emitir(conta.Id, conta.Email);
+        return new SessaoClienteDto(token, expira, new ContaClienteDto(conta.Email, conta.Nome, conta.Telefone));
+    }
+
+    public async Task<ContaClienteDto> ObterContaAsync(int contaId, CancellationToken ct)
+    {
+        var conta = await db.ContasCliente.AsNoTracking().FirstOrDefaultAsync(x => x.Id == contaId, ct)
+            ?? throw new KeyNotFoundException("Conta não encontrada. Entre de novo.");
+        return new ContaClienteDto(conta.Email, conta.Nome, conta.Telefone);
+    }
+
+    public async Task<ContaClienteDto> AtualizarContaAsync(int contaId, AtualizarContaRequest request, CancellationToken ct)
+    {
+        var conta = await db.ContasCliente.FirstOrDefaultAsync(x => x.Id == contaId, ct)
+            ?? throw new KeyNotFoundException("Conta não encontrada. Entre de novo.");
+        var nome = (request.Nome ?? "").Trim();
+        if (nome.Length is < 2 or > 120) throw new ArgumentException("Informe seu nome (de 2 a 120 letras).");
+        var telefone = new string((request.Telefone ?? "").Where(char.IsAsciiDigit).ToArray());
+        if (telefone.Length is < 10 or > 15) throw new ArgumentException("Informe o telefone com DDD.");
+        conta.Nome = nome;
+        conta.Telefone = telefone;
+        await db.SaveChangesAsync(ct);
+        return new ContaClienteDto(conta.Email, conta.Nome, conta.Telefone);
     }
 
     public async Task DefinirSenhaAsync(int contaId, DefinirSenhaRequest request, CancellationToken ct)
@@ -148,7 +188,9 @@ public sealed class ContaClienteService(
                 c.PortalEndereco!,
                 empresa?.Nome ?? c.PortalEndereco!,
                 empresa?.LogoUrl,
-                portal.Apresentacao));
+                portal.Apresentacao,
+                empresa?.Endereco,
+                empresa?.Telefone));
         }
         return lista.OrderBy(x => x.Nome, StringComparer.Create(new System.Globalization.CultureInfo("pt-BR"), true)).ToList();
     }

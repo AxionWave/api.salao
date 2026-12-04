@@ -10,6 +10,7 @@ using Lyra.Infrastructure.Persistence.Entities;
 using Lyra.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 
 namespace Lyra.Infrastructure.Portal;
 
@@ -37,7 +38,8 @@ public sealed class PortalService(
     EmailCodigoAcesso emailCodigo,
     ChaveCodigos chave,
     ITokensCliente tokens,
-    PreferenciasMensageria preferencias) : IPortalService
+    PreferenciasMensageria preferencias,
+    IOptions<EmailOptions> email) : IPortalService
 {
     public const int ValidadeCodigoMinutos = 10;
     public const int MaxTentativas = 5;
@@ -63,7 +65,11 @@ public sealed class PortalService(
             c.Portal.AntecedenciaMinutos,
             c.Portal.JanelaDias,
             servicos,
-            profissionais.Select(p => new ProfissionalPortalDto(p.Id, p.Nome, p.Cor)).ToList(),
+            profissionais.Select(p => new ProfissionalPortalDto(
+                p.Id,
+                p.Nome,
+                p.Cor,
+                ArquivoPublico.Url(email.Value.UrlArquivos, p.FotoToken))).ToList(),
             c.Portal.PrazoAlteracaoHoras);
     }
 

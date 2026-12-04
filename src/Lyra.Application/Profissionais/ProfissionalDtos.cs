@@ -8,6 +8,7 @@ public sealed record ProfissionalDto(
     int? PessoaId,
     string Nome,
     string Cor,
+    string? FotoToken,
     bool Ativo,
     IReadOnlyList<IntervaloDto> Disponibilidades,
     DateTime DataCriacao,
@@ -17,6 +18,7 @@ public sealed record SalvarProfissionalRequest(
     string Nome,
     int? PessoaId,
     string? Cor,
+    string? FotoToken = null,
     bool Ativo = true,
     IReadOnlyList<IntervaloDto>? Disponibilidades = null);
 

@@ -15,6 +15,7 @@ public sealed class ProfissionalConfiguration : IEntityTypeConfiguration<Profiss
         builder.Property(x => x.PessoaId).HasColumnName("pessoa_id");
         builder.Property(x => x.Nome).HasColumnName("apelido").HasMaxLength(120).IsRequired();
         builder.Property(x => x.Cor).HasColumnName("cor").HasMaxLength(20).IsRequired();
+        builder.Property(x => x.FotoToken).HasColumnName("foto_token").HasMaxLength(80);
         builder.Property(x => x.Ativo).HasColumnName("ativo").IsRequired();
         builder.Property(x => x.DataCriacao).HasColumnName("data_criacao").IsRequired();
         builder.Property(x => x.DataAtualizacao).HasColumnName("data_atualizacao");

@@ -50,7 +50,7 @@ public sealed record EmpresaPortalDto(
 /// <param name="ProfissionalIds">Quem atende online. Nunca vazio: serviço sem ninguém visível não aparece.</param>
 public sealed record ServicoPortalDto(int Id, string Nome, int DuracaoMinutos, decimal Preco, IReadOnlyList<int> ProfissionalIds);
 
-public sealed record ProfissionalPortalDto(int Id, string Nome, string Cor);
+public sealed record ProfissionalPortalDto(int Id, string Nome, string Cor, string? FotoUrl = null);
 
 /// <summary>Tudo o que a página pública da empresa mostra, sem login.</summary>
 public sealed record PaginaPortalDto(

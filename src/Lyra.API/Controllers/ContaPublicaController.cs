@@ -30,6 +30,26 @@ public sealed class ContaPublicaController(IContaClienteService contas) : Contro
     public Task<SessaoClienteDto> Entrar([FromBody] EntrarSenhaRequest request, CancellationToken ct) =>
         contas.EntrarComSenhaAsync(request, ct);
 
+    [HttpPost("conta/entrar-codigo")]
+    public Task<SessaoClienteDto> EntrarCodigo([FromBody] EntrarCodigoContaRequest request, CancellationToken ct) =>
+        contas.EntrarComCodigoAsync(request, ct);
+
+    [HttpGet("conta")]
+    [Authorize(AuthenticationSchemes = TokensCliente.Esquema)]
+    public async Task<ActionResult<ContaClienteDto>> Conta(CancellationToken ct)
+    {
+        if (TokensCliente.ContaId(User) is not int contaId) return Unauthorized();
+        return await contas.ObterContaAsync(contaId, ct);
+    }
+
+    [HttpPut("conta")]
+    [Authorize(AuthenticationSchemes = TokensCliente.Esquema)]
+    public async Task<ActionResult<ContaClienteDto>> AtualizarConta([FromBody] AtualizarContaRequest request, CancellationToken ct)
+    {
+        if (TokensCliente.ContaId(User) is not int contaId) return Unauthorized();
+        return await contas.AtualizarContaAsync(contaId, request, ct);
+    }
+
     [HttpPut("conta/senha")]
     [Authorize(AuthenticationSchemes = TokensCliente.Esquema)]
     public async Task<ActionResult> DefinirSenha([FromBody] DefinirSenhaRequest request, CancellationToken ct)

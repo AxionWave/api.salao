@@ -83,6 +83,48 @@ public sealed class ContaClienteTests(ApiFixture api)
     }
 
     [Fato]
+    public async Task Hub_entra_com_codigo_por_email()
+    {
+        var anonimo = new Api(api.NovoHttp(), "");
+        var email = NovoEmail();
+        Exigir(await anonimo.Post("/api/salao/publico/conta/codigo", new { email }), 204);
+        var sessao = Exigir(await anonimo.Post("/api/salao/publico/conta/entrar-codigo", new
+        {
+            email,
+            codigo = UltimoCodigo(email),
+        }), 200).Json;
+        Assert.Equal(email, sessao.GetProperty("conta").Str("email"));
+        Assert.False(string.IsNullOrEmpty(sessao.Str("token")));
+    }
+
+    [Fato]
+    public async Task Hub_atualiza_dados_e_senha()
+    {
+        var anonimo = new Api(api.NovoHttp(), "");
+        var email = NovoEmail();
+        Exigir(await anonimo.Post("/api/salao/publico/conta/codigo", new { email }), 204);
+        var token = Exigir(await anonimo.Post("/api/salao/publico/conta/cadastro", new
+        {
+            email,
+            codigo = UltimoCodigo(email),
+            senha = "senha-antiga",
+            nome = "Antes",
+        }), 200).Json.Str("token");
+        var cliente = new Api(api.NovoHttp(), token);
+
+        var conta = Exigir(await cliente.Get("/api/salao/publico/conta"), 200).Json;
+        Assert.Equal("Antes", conta.Str("nome"));
+
+        var atualizada = Exigir(await cliente.Put("/api/salao/publico/conta", new { nome = "Depois", telefone = "11987654321" }), 200).Json;
+        Assert.Equal("Depois", atualizada.Str("nome"));
+        Assert.Equal("11987654321", atualizada.Str("telefone"));
+
+        Exigir(await cliente.Put("/api/salao/publico/conta/senha", new { senha = "senha-nova1" }), 204);
+        Exigir(await anonimo.Post("/api/salao/publico/conta/entrar", new { email, senha = "senha-nova1" }), 200);
+        Assert.Equal(401, (await anonimo.Post("/api/salao/publico/conta/entrar", new { email, senha = "senha-antiga" })).Codigo);
+    }
+
+    [Fato]
     public async Task Lista_so_portais_ativos_com_endereco()
     {
         var ligada = await Ligar();

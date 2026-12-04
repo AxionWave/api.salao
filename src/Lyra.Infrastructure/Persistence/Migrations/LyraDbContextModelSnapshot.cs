@@ -688,6 +688,11 @@ namespace Lyra.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("empresa_id");
 
+                    b.Property<string>("FotoToken")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("foto_token");
+
                     b.Property<string>("Nome")
                         .IsRequired()
                         .HasMaxLength(120)
