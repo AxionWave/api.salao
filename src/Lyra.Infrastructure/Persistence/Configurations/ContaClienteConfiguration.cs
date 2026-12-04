@@ -14,6 +14,7 @@ public sealed class ContaClienteConfiguration : IEntityTypeConfiguration<ContaCl
         builder.Property(x => x.Email).HasColumnName("email").HasMaxLength(160).IsRequired();
         builder.Property(x => x.Nome).HasColumnName("nome").HasMaxLength(120);
         builder.Property(x => x.Telefone).HasColumnName("telefone").HasMaxLength(20);
+        builder.Property(x => x.SenhaHash).HasColumnName("senha_hash").HasMaxLength(500);
         builder.Property(x => x.DataCriacao).HasColumnName("data_criacao").IsRequired();
         builder.Property(x => x.UltimoAcesso).HasColumnName("ultimo_acesso");
         builder.HasIndex(x => x.Email).IsUnique().HasDatabaseName("ux_contas_cliente_email");

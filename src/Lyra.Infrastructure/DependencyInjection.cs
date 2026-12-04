@@ -54,6 +54,7 @@ public static class DependencyInjection
         services.AddSingleton<ChaveCodigos>();
         services.AddScoped<IPortalService, PortalService>();
         services.AddScoped<IPortalConfigService, PortalConfigService>();
+        services.AddScoped<IContaClienteService, ContaClienteService>();
         services.Configure<WebPushOptions>(configuration.GetSection(WebPushOptions.Secao));
         services.AddScoped<IPushService, PushService>();
         var webPush = configuration.GetSection(WebPushOptions.Secao).Get<WebPushOptions>();

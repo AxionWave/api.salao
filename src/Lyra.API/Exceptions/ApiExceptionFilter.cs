@@ -42,6 +42,10 @@ public sealed class ApiExceptionFilter(ILogger<ApiExceptionFilter> logger) : IEx
         {
             return ((int)HttpStatusCode.TooManyRequests, "too_many_requests", ex.Message);
         }
+        if (ex is UnauthorizedAccessException)
+        {
+            return ((int)HttpStatusCode.Unauthorized, "unauthorized", ex.Message);
+        }
         if (ex is DbUpdateException db)
         {
             return ((int)HttpStatusCode.Conflict, "conflict", MensagensUnicidade.De(db));

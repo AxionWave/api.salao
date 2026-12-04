@@ -21,7 +21,7 @@ public sealed partial class PortalEmpresa
         "login", "primeiro-acesso", "c", "perfil", "inicio", "agenda", "servicos", "clientes", "profissionais",
         "configuracoes", "api", "assets", "icons", "sw", "manifest", "portal", "conta", "minha-conta", "entrar",
         "sair", "cadastro", "admin", "lyra", "app", "www", "ajuda", "suporte", "termos", "privacidade", "static",
-        "favicon", "robots", "lumen", "lumensoft",
+        "favicon", "robots", "lumen", "lumensoft", "empresas",
     };
 
     public bool Ativo { get; init; }

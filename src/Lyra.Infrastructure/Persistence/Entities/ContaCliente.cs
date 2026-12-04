@@ -12,6 +12,8 @@ public sealed class ContaCliente
     public string? Nome { get; set; }
     /// <summary>Somente dígitos.</summary>
     public string? Telefone { get; set; }
+    /// <summary>Hash da senha (Identity). Nulo enquanto a conta só entra com código por e-mail.</summary>
+    public string? SenhaHash { get; set; }
     public DateTime DataCriacao { get; set; } = DateTime.UtcNow;
     public DateTime? UltimoAcesso { get; set; }
 }
