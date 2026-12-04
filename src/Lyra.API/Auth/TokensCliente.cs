@@ -16,7 +16,7 @@ public sealed class TokensCliente : ITokensCliente
     public const string Esquema = "Cliente";
     public const string Emissor = "lyra";
     public const string Audiencia = "lyra-portal";
-    public static readonly TimeSpan Validade = TimeSpan.FromDays(30);
+    public static readonly TimeSpan Validade = TimeSpan.FromHours(72);
 
     public TokensCliente(string segredo)
     {
